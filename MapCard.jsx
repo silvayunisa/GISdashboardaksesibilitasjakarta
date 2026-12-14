@@ -31,7 +31,8 @@ export default function MapCard({ data, kota, metode, mapVar, setMapVar, sel, on
 
   // buat peta sekali
   useEffect(() => {
-    const map = L.map(box.current, { scrollWheelZoom: false, zoomSnap: 0.25, zoomDelta: 0.5 });
+    // di HP peta digeser dengan dua jari (cubit), supaya satu jari tetap bisa menggulir halaman
+    const map = L.map(box.current, { scrollWheelZoom: false, zoomSnap: 0.25, zoomDelta: 0.5, dragging: !L.Browser.mobile });
     map.createPane("jangkauan").style.zIndex = 410;
     map.createPane("garis").style.zIndex = 420;
     map.createPane("titik").style.zIndex = 430;
