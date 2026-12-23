@@ -106,8 +106,8 @@ export default function App() {
             <Kpis metode={metode} sum={sum} rows={rows} nHalte={nHalte} nSta={nSta} kota={kota} />
             <MapCard data={data} kota={kota} metode={metode} mapVar={mapVar} setMapVar={setMapVar} sel={sel} onSelect={onSelect} theme={theme} halte={halte} jsa={jsa} />
             <DetailCard rows={rows} all={data.rows} kota={kota} sel={sel} onSelect={onSelect} sum={sum} theme={theme} metode={metode} />
-            <RankChart rows={rows} metode={metode} kota={kota} sel={sel} onSelect={onSelect} />
             <KotaChart rows={data.rows} kota={kota} setKota={pilihKota} />
+            <RankChart rows={rows} metode={metode} kota={kota} sel={sel} onSelect={onSelect} />
             <DataTable rows={rows} sel={sel} onSelect={onSelect} theme={theme} metode={metode} />
             <Kesimpulan />
             <Notes />
