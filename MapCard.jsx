@@ -134,14 +134,14 @@ export default function MapCard({ data, kota, metode, mapVar, setMapVar, sel, on
   })();
 
   return (
-    <Card id="peta" className="flex scroll-mt-6 flex-col p-5 lg:col-span-8 lg:row-span-2">
+    <Card id="peta" className="flex scroll-mt-6 flex-col p-5 lg:col-span-8">
       <CardTitle no="M" right={
         <div className="seg max-w-full overflow-x-auto" role="radiogroup" aria-label="Variabel peta">
           {VARS.map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={mapVar === v} onClick={() => setMapVar(v)}>{l}</button>)}
         </div>
       }>Peta per kecamatan</CardTitle>
 
-      <div className="relative min-h-[460px] flex-1 overflow-hidden rounded-xl border-[1.5px] border-line lg:min-h-[640px]">
+      <div className="relative min-h-[460px] flex-1 overflow-hidden rounded-xl border-[1.5px] border-line lg:min-h-[600px]">
         <div ref={box} className="absolute inset-0" role="region" aria-label="Peta interaktif kecamatan" />
 
         <div className="absolute right-3 top-3 z-[500] flex flex-col gap-2 rounded-xl border-[1.5px] border-line bg-card/95 p-3 shadow-[var(--shadow-pop-sm)]">

@@ -5,11 +5,12 @@ const NAV = [
   { id: "peta", label: "Peta", icon: "map" },
   { id: "grafik", label: "Grafik", icon: "chart" },
   { id: "tabel", label: "Tabel", icon: "table" },
+  { id: "kesimpulan", label: "Simpulan", icon: "flag" },
   { id: "catatan", label: "Catatan", icon: "note" },
 ];
 
-export default function Sidebar({ active, theme, onTheme }) {
-  const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+export default function Sidebar({ active, theme, onTheme, onNav }) {
+  const go = (id) => onNav(id);
   return (
     <>
       {/* desktop: kolom kiri */}
@@ -21,7 +22,7 @@ export default function Sidebar({ active, theme, onTheme }) {
           <button key={n.id} type="button" onClick={() => go(n.id)} aria-current={active === n.id ? "true" : undefined}
             className={`flex w-[72px] flex-col items-center gap-1 rounded-xl py-2 text-ink-2 transition-colors hover:bg-soft ${active === n.id ? "border-[1.5px] border-line bg-sky !text-ink shadow-[var(--shadow-pop-sm)]" : "border-[1.5px] border-transparent"}`}>
             <Icon name={n.icon} />
-            <span className="font-mono text-[10px] font-bold uppercase">{n.label}</span>
+            <span className="font-mono text-[9.5px] font-bold uppercase">{n.label}</span>
           </button>
         ))}
         <button type="button" onClick={onTheme} aria-label="Ganti mode terang/gelap"
@@ -34,9 +35,9 @@ export default function Sidebar({ active, theme, onTheme }) {
       <nav aria-label="Navigasi" className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-between rounded-2xl border-[1.5px] border-line bg-card px-2 py-1.5 shadow-[var(--shadow-pop)] lg:hidden">
         {NAV.map((n) => (
           <button key={n.id} type="button" onClick={() => go(n.id)}
-            className={`flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 ${active === n.id ? "bg-sky text-ink" : "text-ink-2"}`}>
+            className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 ${active === n.id ? "bg-sky text-ink" : "text-ink-2"}`}>
             <Icon name={n.icon} className="h-[18px] w-[18px]" />
-            <span className="font-mono text-[9px] font-bold uppercase">{n.label}</span>
+            <span className="font-mono text-[8.5px] font-bold uppercase">{n.label}</span>
           </button>
         ))}
         <button type="button" onClick={onTheme} aria-label="Ganti mode terang/gelap"

@@ -29,7 +29,7 @@ export default function Kpis({ metode, sum, rows, nHalte, nSta, kota }) {
       <Kpi tone="peri" icon="walk" label={`Terlayani · ${metode === "buffer" ? "buffer" : "service area"}`} value={pct((terl / sum.pend) * 100, 2)}
         sub={`${fmt.n0(terl)} dari ${fmt.n0(sum.pend)} jiwa`} rotate={-0.6}
         sticker={<Sticker tone="sun" rotate={4}>{kota === "Semua" ? "DKI" : kota.replace("Jakarta ", "Jak. ")}</Sticker>} />
-      <Kpi tone="pink" icon="users" label="Di luar jangkauan" value={fmt.n0(sum.pend - terl)} unit="jiwa"
+      <Kpi tone="pink" icon="users" label={`Di luar jangkauan · ${metode === "buffer" ? "buffer" : "serv. area"}`} value={fmt.n0(sum.pend - terl)} unit="jiwa"
         sub={`${tinggi} prioritas tinggi · ${sedang} sedang`} />
       <Kpi tone="sun" icon="route" label="Efek jaringan jalan" value={`−${fmt.n2(sum.pb - sum.ps)}`} unit="poin"
         sub={`buffer ${pct(sum.pb)} → service area ${pct(sum.ps)}`} />

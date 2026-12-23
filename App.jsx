@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Sidebar from "./Sidebar.jsx";
 import Header from "./Header.jsx";
 import FunFact from "./FunFact.jsx";
@@ -8,6 +8,9 @@ import DetailCard from "./DetailCard.jsx";
 import { KotaChart, RankChart } from "./Charts.jsx";
 import DataTable from "./DataTable.jsx";
 import Notes from "./Notes.jsx";
+import Kesimpulan from "./Kesimpulan.jsx";
+
+const SECTIONS = ["ringkasan", "peta", "grafik", "tabel", "kesimpulan", "catatan"];
 import { loadData, loadLater, ringkas, TOTAL_HALTE } from "./data.js";
 
 export default function App() {
@@ -33,14 +36,30 @@ export default function App() {
     try { localStorage.setItem("tema", theme); } catch (e) {}
   }, [theme]);
 
-  // tandai menu sesuai bagian yang sedang terlihat
+  // tandai menu sesuai bagian yang sedang dilihat
+  const lockUntil = useRef(0);
   useEffect(() => {
     if (!data) return;
-    const ids = ["ringkasan", "peta", "grafik", "tabel", "catatan"];
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setActive(e.target.id)), { rootMargin: "-40% 0px -55% 0px" });
-    ids.forEach((id) => { const el = document.getElementById(id); el && io.observe(el); });
-    return () => io.disconnect();
+    const onScroll = () => {
+      if (Date.now() < lockUntil.current) return;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (atBottom) return setActive(SECTIONS[SECTIONS.length - 1]);
+      let cur = SECTIONS[0];
+      for (const id of SECTIONS) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.35) cur = id;
+      }
+      setActive(cur);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
   }, [data]);
+  const goTo = (id) => {
+    setActive(id);
+    lockUntil.current = Date.now() + 1200; // jangan timpa pilihan selama halaman bergulir
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const rows = useMemo(() => (data ? data.rows.filter((p) => kota === "Semua" || p.kota === kota) : []), [data, kota]);
   const sum = useMemo(() => (rows.length ? ringkas(rows) : null), [rows]);
@@ -51,7 +70,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen pb-28 lg:pb-10 lg:pl-[92px]">
-      <Sidebar active={active} theme={theme} onTheme={() => setTheme(theme === "dark" ? "light" : "dark")} />
+      <Sidebar active={active} theme={theme} onNav={goTo} onTheme={() => setTheme(theme === "dark" ? "light" : "dark")} />
       <main className="mx-auto max-w-[1500px] px-4 pt-5 sm:px-6 lg:px-8 lg:pt-8">
         {err && <div className="card p-6">Data tidak termuat. Pastikan file .geojson ada di folder utama repo.</div>}
         {!data && !err && <div className="card p-6 font-mono text-sm">memuat data…</div>}
@@ -61,15 +80,16 @@ export default function App() {
             <FunFact />
             <Kpis metode={metode} sum={sum} rows={rows} nHalte={nHalte} nSta={nSta} kota={kota} />
             <MapCard data={data} kota={kota} metode={metode} mapVar={mapVar} setMapVar={setMapVar} sel={sel} onSelect={onSelect} theme={theme} halte={halte} jsa={jsa} />
-            <DetailCard rows={rows} all={data.rows} kota={kota} sel={sel} onSelect={onSelect} sum={sum} theme={theme} />
-            <KotaChart rows={data.rows} kota={kota} setKota={pilihKota} />
+            <DetailCard rows={rows} all={data.rows} kota={kota} sel={sel} onSelect={onSelect} sum={sum} theme={theme} metode={metode} />
             <RankChart rows={rows} metode={metode} kota={kota} sel={sel} onSelect={onSelect} />
-            <DataTable rows={rows} sel={sel} onSelect={onSelect} theme={theme} />
+            <KotaChart rows={data.rows} kota={kota} setKota={pilihKota} />
+            <DataTable rows={rows} sel={sel} onSelect={onSelect} theme={theme} metode={metode} />
+            <Kesimpulan />
             <Notes />
           </div>
         )}
         <footer className="mt-10 text-center font-mono text-[11px] text-ink-3">
-          GIS - Group 3 · 2026 · GADM v4.1 · © kontributor OpenStreetMap · penduduk 2020–2021 · analisis QGIS (EPSG:32748) · peta dasar © Esri
+          GIS - Group 3 · 2026 · GADM v4.1 · © kontributor OpenStreetMap · penduduk BPS 2020–2021 · analisis QGIS (EPSG:32748) · peta dasar © Esri
         </footer>
       </main>
     </div>

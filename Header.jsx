@@ -13,7 +13,7 @@ function Monitor({ nilai, className = "" }) {
 export default function Header({ kota, setKota, metode, setMetode, sum }) {
   const nilai = metode === "buffer" ? sum.pb : sum.ps;
   return (
-    <Card className="relative overflow-hidden p-6 sm:p-8 lg:col-span-8">
+    <Card id="ringkasan" className="relative scroll-mt-6 overflow-hidden p-6 sm:p-8 lg:col-span-8">
       <Sparkle className="absolute left-4 top-4 h-7 w-7" />
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
@@ -23,7 +23,7 @@ export default function Header({ kota, setKota, metode, setMetode, sum }) {
           </div>
           <h1 className="hello text-[56px] sm:text-[78px] xl:text-[92px]">Hello, Jakarta!</h1>
           <p className="mt-4 max-w-[560px] text-[15px] leading-relaxed text-ink-2">
-            Seberapa banyak warga yang bisa jalan kaki ke halte TransJakarta (≤ 500 m) atau stasiun KRL/MRT/LRT (≤ 800 m)?
+            Seberapa banyak warga yang bisa jalan kaki ke halte bus (≤ 500 m) atau stasiun KRL/MRT/LRT (≤ 800 m)?
             Dihitung per kecamatan dengan dua cara: buffer (garis lurus) dan service area (lewat jalan).
           </p>
 

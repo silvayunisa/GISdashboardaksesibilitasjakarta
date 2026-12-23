@@ -3,7 +3,7 @@ import { Sticker } from "./ui.jsx";
 const NOTES = [
   {
     tag: ["peri", "Cara hitung"], rot: -0.8, bg: "bg-card",
-    body: "Buffer = lingkaran 500 m dari 4.524 halte TransJakarta dan 800 m dari 87 stasiun. Service area = jarak yang sama tapi lewat jaringan jalan pejalan kaki (tol dikeluarkan), koridor 30 m. Penduduk terlayani = penduduk × luas terjangkau ÷ luas kecamatan.",
+    body: "Buffer = lingkaran 500 m dari 4.524 halte bus dan 800 m dari 87 stasiun. Service area = jarak yang sama tapi lewat jaringan jalan pejalan kaki (tol dikeluarkan), koridor 30 m. Penduduk terlayani = penduduk × luas terjangkau ÷ luas kecamatan.",
   },
   {
     tag: ["coral", "Prioritas"], rot: 0.6, bg: "bg-sky",
@@ -11,7 +11,7 @@ const NOTES = [
   },
   {
     tag: ["pink", "Keterbatasan"], rot: -0.4, bg: "bg-card",
-    body: "Data OpenStreetMap belum tentu lengkap. Penduduk dianggap tersebar merata. Frekuensi layanan & kondisi trotoar tidak dihitung. Data penduduk 2020–2021; Kepulauan Seribu tidak dianalisis.",
+    body: "Halte yang dipakai adalah semua halte bus di OpenStreetMap (4.524 titik), bukan hanya TransJakarta: 3.821 bertag TransJakarta, 148 Mikrotrans, sisanya halte lain atau tanpa keterangan. Kelengkapan data OpenStreetMap bervariasi. Penduduk dianggap tersebar merata dalam kecamatan. Frekuensi layanan dan kondisi trotoar tidak dihitung. Data penduduk dari BPS (2020–2021); Kepulauan Seribu tidak dianalisis.",
   },
 ];
 

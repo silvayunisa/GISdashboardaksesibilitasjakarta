@@ -29,7 +29,7 @@ export function KotaChart({ rows, kota, setKota }) {
   const L0 = 78, R0 = 46, G = 42, H = D.length * G;
   const x = (v) => L0 + (v / 100) * (W - L0 - R0);
   return (
-    <Card id="grafik" className="scroll-mt-6 p-5 lg:col-span-4">
+    <Card className="p-5 lg:col-span-5 lg:self-start">
       <CardTitle no="1" right={<Key a="Buffer" b="Serv. area" />}>Per kota</CardTitle>
       <div ref={ref}>
         <svg width="100%" viewBox={`0 0 ${W} ${H}`} height={H} role="img" aria-label="Persen terlayani per kota">
@@ -66,7 +66,7 @@ export function RankChart({ rows, metode, kota, sel, onSelect }) {
   const x = (v) => L0 + (v / 100) * (W - L0 - R0);
   const avg = kota === "Semua" ? DKI[metode] : null;
   return (
-    <Card className="p-5 lg:col-span-5">
+    <Card id="grafik" className="scroll-mt-6 p-5 lg:col-span-7">
       <CardTitle no="2" right={sorted.length > 15 && (
         <button type="button" onClick={() => setAll(!all)} className="pill bg-card !text-ink shadow-[var(--shadow-pop-sm)]">{all ? "15 teratas" : `Semua ${sorted.length}`}</button>
       )}>Paling kurang terlayani</CardTitle>

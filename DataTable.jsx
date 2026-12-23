@@ -2,17 +2,18 @@ import { useState } from "react";
 import { Card, CardTitle, Icon } from "./ui.jsx";
 import { PAL, KAT, fmt, pct } from "./data.js";
 
-const COLS = [
+const cols = (metode) => [
   { k: "rank", t: "#", n: 1, g: (p) => p.peringkat },
   { k: "nama", t: "Kecamatan", g: (p) => p.nama_wil },
   { k: "kota", t: "Kota", g: (p) => p.kota.replace("Jakarta ", "Jak. ") },
   { k: "buf", t: "Buffer", n: 1, g: (p) => p.persen_terlayani, f: (v) => pct(v) },
   { k: "sa", t: "Serv. area", n: 1, g: (p) => p.persen_sa, f: (v) => pct(v) },
-  { k: "tidak", t: "Di luar jangkauan", n: 1, g: (p) => p.pop_tidak, f: fmt.n0 },
+  { k: "tidak", t: `Di luar jangkauan (${metode === "buffer" ? "buffer" : "serv. area"})`, n: 1, g: (p) => (metode === "buffer" ? p.pop_tidak : p.penduduk - p.pop_sa), f: fmt.n0 },
   { k: "kat", t: "Prioritas", g: (p) => KAT.indexOf(p.kategori) },
 ];
 
-export default function DataTable({ rows, sel, onSelect, theme }) {
+export default function DataTable({ rows, sel, onSelect, theme, metode }) {
+  const COLS = cols(metode);
   const [sort, setSort] = useState({ k: "buf", d: 1 });
   const [q, setQ] = useState("");
   const c = COLS.find((x) => x.k === sort.k);
@@ -21,7 +22,7 @@ export default function DataTable({ rows, sel, onSelect, theme }) {
     return (typeof A === "string" ? A.localeCompare(B) : A - B) * sort.d;
   });
   return (
-    <Card id="tabel" className="scroll-mt-6 p-5 lg:col-span-7">
+    <Card id="tabel" className="scroll-mt-6 p-5 lg:col-span-12">
       <CardTitle no="3" right={
         <label className="flex items-center gap-2 rounded-full border-[1.5px] border-line bg-card px-3 py-1.5">
           <Icon name="search" className="h-4 w-4 text-ink-2" />

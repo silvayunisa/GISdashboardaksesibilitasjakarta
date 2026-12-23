@@ -16,10 +16,12 @@ const Stat = ({ l, v }) => (
   </div>
 );
 
-export default function DetailCard({ rows, all, kota, sel, onSelect, sum, theme }) {
+export default function DetailCard({ rows, all, kota, sel, onSelect, sum, theme, metode }) {
   const p = all.find((x) => x.kode_wil === sel);
+  const luar = (x) => (metode === "buffer" ? x.pop_tidak : x.penduduk - x.pop_sa);
+  const met = metode === "buffer" ? "buffer" : "service area";
   return (
-    <Card id="ringkasan" sky className="relative scroll-mt-6 p-6 lg:col-span-4">
+    <Card sky className="relative p-6 lg:col-span-4">
       <Tape className="-top-3 left-8" rotate={-5} />
       {!p ? (
         <>
@@ -27,13 +29,13 @@ export default function DetailCard({ rows, all, kota, sel, onSelect, sum, theme 
           <h2 className="mt-3 font-display text-[30px] leading-none tracking-[-0.03em]">{kota === "Semua" ? "DKI Jakarta" : kota}</h2>
           <Bar l="Terlayani · buffer" v={sum.pb} c="var(--color-s1)" />
           <Bar l="Terlayani · service area" v={sum.ps} c="var(--color-s2)" />
-          <div className="mt-4 font-mono text-[11px] font-bold uppercase text-ink-2">Warga di luar jangkauan terbanyak</div>
+          <div className="mt-4 font-mono text-[11px] font-bold uppercase text-ink-2">Warga di luar jangkauan terbanyak ({met})</div>
           <ol className="mt-2 space-y-1.5">
-            {[...rows].sort((a, b) => b.pop_tidak - a.pop_tidak).slice(0, 3).map((w, i) => (
+            {[...rows].sort((a, b) => luar(b) - luar(a)).slice(0, 3).map((w, i) => (
               <li key={w.kode_wil} className="flex items-center gap-2 text-[13.5px]">
                 <span className="grid h-5 w-5 place-items-center rounded-full border-[1.5px] border-line bg-sun font-mono text-[10px] font-bold text-[#1e1e1e]">{i + 1}</span>
                 <button type="button" onClick={() => onSelect(w.kode_wil)} className="font-bold text-peri-ink underline decoration-2 underline-offset-2">{w.nama_wil}</button>
-                <span className="ml-auto font-mono text-[12px]">{fmt.n0(w.pop_tidak)}</span>
+                <span className="ml-auto font-mono text-[12px]">{fmt.n0(luar(w))}</span>
               </li>
             ))}
           </ol>
@@ -49,7 +51,7 @@ export default function DetailCard({ rows, all, kota, sel, onSelect, sum, theme 
           <div className="mt-4 grid grid-cols-2 gap-2.5">
             <Stat l={`Penduduk ${p.tahun_data}`} v={fmt.n0(p.penduduk)} />
             <Stat l="Jiwa/km²" v={fmt.n0(p.kepadatan)} />
-            <Stat l="Di luar jangkauan" v={fmt.n0(p.pop_tidak)} />
+            <Stat l={`Di luar jangkauan (${met})`} v={fmt.n0(luar(p))} />
             <Stat l="Peringkat terendah" v={`#${[...all].sort((a, b) => a.persen_terlayani - b.persen_terlayani).findIndex((x) => x.kode_wil === p.kode_wil) + 1} / 42`} />
           </div>
           <Bar l="Terlayani · buffer" v={p.persen_terlayani} c="var(--color-s1)" />

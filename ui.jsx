@@ -57,6 +57,7 @@ const PATHS = {
   route: <><circle cx="6" cy="18" r="2.5" /><circle cx="18" cy="6" r="2.5" /><path d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5" /></>,
   bus: <><rect x="5" y="3" width="14" height="14" rx="3" /><path d="M5 11h14M8.5 17l-2 4M15.5 17l2 4" /></>,
   search: <><circle cx="11" cy="11" r="6" /><path d="m20 20-4.5-4.5" /></>,
+  flag: <path d="M5 21V4M5 4h11l-2 4 2 4H5" />,
 };
 export function Icon({ name, className = "h-5 w-5" }) {
   return (
