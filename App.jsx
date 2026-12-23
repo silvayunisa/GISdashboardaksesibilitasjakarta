@@ -37,28 +37,53 @@ export default function App() {
   }, [theme]);
 
   // tandai menu sesuai bagian yang sedang dilihat
-  const lockUntil = useRef(0);
+  const tujuan = useRef(null); // bagian yang sedang dituju setelah menu diklik
+  const henti = useRef(null);
+  const hitungAktif = () => {
+    // garis penanda di 35% tinggi layar; mendekati dasar halaman garis ikut turun,
+    // supaya bagian-bagian terakhir (Simpulan, Catatan) tetap kebagian giliran aktif
+    const vh = window.innerHeight;
+    const sisa = document.documentElement.scrollHeight - (window.scrollY + vh);
+    const garis = sisa < vh ? vh * (0.35 + 0.6 * (1 - Math.max(sisa, 0) / vh)) : vh * 0.35;
+    let cur = SECTIONS[0];
+    for (const id of SECTIONS) {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top <= garis) cur = id;
+    }
+    return cur;
+  };
   useEffect(() => {
     if (!data) return;
+    let frame = 0;
     const onScroll = () => {
-      if (Date.now() < lockUntil.current) return;
-      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-      if (atBottom) return setActive(SECTIONS[SECTIONS.length - 1]);
-      let cur = SECTIONS[0];
-      for (const id of SECTIONS) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.35) cur = id;
+      // selama halaman masih meluncur ke bagian yang diklik, menu tidak ikut berganti-ganti
+      if (tujuan.current) {
+        clearTimeout(henti.current);
+        henti.current = setTimeout(() => { tujuan.current = null; }, 160); // tetap di menu yang diklik
+        return;
       }
-      setActive(cur);
+      if (frame) return;
+      frame = requestAnimationFrame(() => { frame = 0; setActive(hitungAktif()); });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    setActive(hitungAktif());
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(frame);
+      clearTimeout(henti.current);
+    };
   }, [data]);
   const goTo = (id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
     setActive(id);
-    lockUntil.current = Date.now() + 1200; // jangan timpa pilihan selama halaman bergulir
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    tujuan.current = id;
+    clearTimeout(henti.current);
+    // jika halaman tidak perlu bergulir (sudah di posisi), lepaskan kunci
+    henti.current = setTimeout(() => { tujuan.current = null; }, 400);
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const rows = useMemo(() => (data ? data.rows.filter((p) => kota === "Semua" || p.kota === kota) : []), [data, kota]);

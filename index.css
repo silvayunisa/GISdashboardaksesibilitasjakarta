@@ -111,3 +111,27 @@
 
 /* scroll halus untuk tabel & daftar */
 .scroll-thin { scrollbar-width: thin; scrollbar-color: var(--color-ink-3) transparent; }
+
+/* ===== Label peta ===== */
+.map-label { background: none; border: 0; }
+.map-label > span {
+  position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
+  white-space: nowrap; pointer-events: none; transition: opacity .15s;
+}
+.lbl-kota {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--color-ink);
+  text-shadow: 0 0 2px var(--color-card), 0 0 2px var(--color-card), 0 0 4px var(--color-card), 0 0 6px var(--color-card);
+}
+.lbl-kec {
+  font-family: var(--font-body); font-size: 12.5px; font-weight: 800; color: var(--color-ink);
+  background: var(--color-card); border: 1.5px solid var(--color-line); border-radius: 999px;
+  padding: 3px 11px; box-shadow: var(--shadow-pop-sm);
+}
+.lbl-dim { opacity: 0.4; }
+.lbl-hidden { opacity: 0 !important; }
+/* di HP nama kota ditulis dua baris supaya tidak bertabrakan */
+@media (max-width: 640px) {
+  .lbl-kota { font-size: 9.5px; letter-spacing: 0.05em; line-height: 1.15; text-align: center; }
+  .lbl-kota .w { display: block; }
+}

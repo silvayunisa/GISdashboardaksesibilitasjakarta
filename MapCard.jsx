@@ -3,6 +3,12 @@ import L from "leaflet";
 import { Card, CardTitle, Sticker } from "./ui.jsx";
 import { PAL, BREAKS, KAT, BENTUK, kelas, persenOf, pct, fmt } from "./data.js";
 import { showTip, hideTip } from "./tip.js";
+import { LABEL_KOTA, LABEL_KEC } from "./labels.js";
+
+// urutan prioritas label kota bila berdekatan (Jakarta Pusat paling kecil, didahulukan)
+const URUT_KOTA = ["Jakarta Pusat", "Jakarta Utara", "Jakarta Barat", "Jakarta Selatan", "Jakarta Timur"];
+const labelIcon = (cls, text) => L.divIcon({ className: "map-label", html: `<span class="${cls}">${text}</span>`, iconSize: null });
+const tabrakan = (a, b, pad = 6) => !(a.right + pad < b.left || b.right + pad < a.left || a.bottom + pad < b.top || b.bottom + pad < a.top);
 
 const VARS = [
   ["kategori", "Prioritas"],
@@ -36,13 +42,17 @@ export default function MapCard({ data, kota, metode, mapVar, setMapVar, sel, on
     map.createPane("jangkauan").style.zIndex = 410;
     map.createPane("garis").style.zIndex = 420;
     map.createPane("titik").style.zIndex = 430;
+    const paneLabel = map.createPane("label");
+    paneLabel.style.zIndex = 640;
+    paneLabel.style.pointerEvents = "none";
     const kec = L.geoJSON(data.kec, {
       onEachFeature: (f, l) => {
         l.on("mousemove", (e) => {
           const p = f.properties;
-          showTip(`<b>${p.nama_wil}</b> · ${p.kota}<br>Buffer <b>${pct(p.persen_terlayani)}</b> · Service area <b>${pct(p.persen_sa)}</b><br>${fmt.n0(p.kepadatan)} jiwa/km² · ${p.kategori}`, e.originalEvent);
+          showTip(`<div style="font-size:14px;font-weight:800;line-height:1.2">${p.nama_wil}</div><div style="opacity:.7;margin-bottom:4px">${p.kota}</div>Buffer <b>${pct(p.persen_terlayani)}</b> · Service area <b>${pct(p.persen_sa)}</b><br>${fmt.n0(p.kepadatan)} jiwa/km² · ${p.kategori}`, e.originalEvent);
         });
-        l.on("mouseout", hideTip);
+        l.on("mouseover", () => { if (R.current.sel !== f.properties.kode_wil) l.setStyle({ weight: 2.5, opacity: 1 }); });
+        l.on("mouseout", () => { hideTip(); R.current.restyle && R.current.restyle(l); });
         l.on("click", () => R.current.onSelect(f.properties.kode_wil));
       },
     }).addTo(map);
@@ -56,7 +66,25 @@ export default function MapCard({ data, kota, metode, mapVar, setMapVar, sel, on
         l.on("mouseout", hideTip);
       },
     });
-    R.current = { ...R.current, map, kec, kotaL, jb, sta };
+    // 5 label kota administrasi: selalu tampil
+    const kotaLabels = URUT_KOTA.map((nama) => ({ nama, m: L.marker(LABEL_KOTA[nama], { pane: "label", interactive: false, keyboard: false, icon: labelIcon("lbl-kota", nama.split(" ").map((w) => `<span class="w">${w}</span>`).join(" ")) }).addTo(map) }));
+    // sembunyikan label kota yang bertabrakan (dengan label kecamatan terpilih atau label kota lain)
+    const rapikan = () => {
+      const { selLabel, selKota } = R.current;
+      const terpakai = [];
+      const selEl = selLabel && selLabel.getElement();
+      if (selEl) terpakai.push(selEl.firstChild.getBoundingClientRect());
+      kotaLabels.forEach(({ nama, m }) => {
+        const el = m.getElement();
+        if (!el) return;
+        const r = el.firstChild.getBoundingClientRect();
+        const sembunyi = nama === selKota || terpakai.some((t) => tabrakan(t, r));
+        el.firstChild.classList.toggle("lbl-hidden", sembunyi);
+        if (!sembunyi) terpakai.push(r);
+      });
+    };
+    map.on("zoomend moveend resize", rapikan);
+    R.current = { ...R.current, map, kec, kotaL, jb, sta, kotaLabels, rapikan, selLabel: null, selKota: null };
     map.fitBounds(kec.getBounds(), { padding: [12, 12] });
     const ro = new ResizeObserver(() => map.invalidateSize());
     ro.observe(box.current);
@@ -97,11 +125,24 @@ export default function MapCard({ data, kota, metode, mapVar, setMapVar, sel, on
       if (mapVar === "kepadatan") return kelas(pal.kepadatan, BREAKS.kepadatan, p.kepadatan);
       return kelas(pal.selisih, BREAKS.selisih, p.selisih_metode);
     };
-    kec.eachLayer((l) => {
+    const gaya = (l) => {
       const p = l.feature.properties, on = kota === "Semua" || p.kota === kota, s = sel === p.kode_wil;
       l.setStyle({ fillColor: fill(p), fillOpacity: on ? 0.92 : 0.12, color: pal.edge, weight: s ? 3.5 : 1, opacity: on ? (s ? 1 : 0.7) : 0.25 });
-      if (s) l.bringToFront();
-    });
+      return s;
+    };
+    R.current.restyle = gaya;
+    R.current.sel = sel;
+    kec.eachLayer((l) => { if (gaya(l)) l.bringToFront(); });
+
+    // label kecamatan: hanya untuk kecamatan yang sedang dipilih
+    if (R.current.selLabel) { map.removeLayer(R.current.selLabel); R.current.selLabel = null; R.current.selKota = null; }
+    const pSel = sel && data.rows.find((x) => x.kode_wil === sel);
+    if (pSel && LABEL_KEC[sel]) {
+      R.current.selLabel = L.marker(LABEL_KEC[sel], { pane: "label", interactive: false, keyboard: false, icon: labelIcon("lbl-kec", pSel.nama_wil) }).addTo(map);
+      R.current.selKota = pSel.kota;
+    }
+    R.current.kotaLabels.forEach(({ nama, m }) => { const el = m.getElement(); el && el.firstChild.classList.toggle("lbl-dim", kota !== "Semua" && kota !== nama); });
+    requestAnimationFrame(R.current.rapikan);
     kotaL.setStyle({ color: pal.kota, weight: 2.2, opacity: 0.95 });
     jb.setStyle({ color: pal.jb, weight: 0.8, fillColor: pal.jb, fillOpacity: 0.22 });
     sL && sL.setStyle({ color: pal.jsa, weight: 0.5, fillColor: pal.jsa, fillOpacity: 0.3 });

@@ -10,7 +10,7 @@ const NAV = [
 ];
 
 export default function Sidebar({ active, theme, onTheme, onNav }) {
-  const go = (id) => onNav(id);
+  const go = (id) => (onNav ? onNav(id) : document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }));
   return (
     <>
       {/* desktop: kolom kiri */}
@@ -20,7 +20,7 @@ export default function Sidebar({ active, theme, onTheme, onNav }) {
         </div>
         {NAV.map((n) => (
           <button key={n.id} type="button" onClick={() => go(n.id)} aria-current={active === n.id ? "true" : undefined}
-            className={`flex w-[72px] flex-col items-center gap-1 rounded-xl py-2 text-ink-2 transition-colors hover:bg-soft ${active === n.id ? "border-[1.5px] border-line bg-sky !text-ink shadow-[var(--shadow-pop-sm)]" : "border-[1.5px] border-transparent"}`}>
+            className={`flex w-[72px] flex-col items-center gap-1 rounded-xl py-2 text-ink-2 transition-[background-color,color,box-shadow,border-color] duration-200 hover:bg-soft ${active === n.id ? "border-[1.5px] border-line bg-sky !text-ink shadow-[var(--shadow-pop-sm)]" : "border-[1.5px] border-transparent"}`}>
             <Icon name={n.icon} />
             <span className="font-mono text-[9.5px] font-bold uppercase">{n.label}</span>
           </button>
@@ -35,7 +35,7 @@ export default function Sidebar({ active, theme, onTheme, onNav }) {
       <nav aria-label="Navigasi" className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-between rounded-2xl border-[1.5px] border-line bg-card px-2 py-1.5 shadow-[var(--shadow-pop)] lg:hidden">
         {NAV.map((n) => (
           <button key={n.id} type="button" onClick={() => go(n.id)}
-            className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 ${active === n.id ? "bg-sky text-ink" : "text-ink-2"}`}>
+            className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 transition-colors duration-200 ${active === n.id ? "bg-sky text-ink" : "text-ink-2"}`}>
             <Icon name={n.icon} className="h-[18px] w-[18px]" />
             <span className="font-mono text-[8.5px] font-bold uppercase">{n.label}</span>
           </button>

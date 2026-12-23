@@ -13,7 +13,7 @@ Semua file ada di folder utama (tanpa subfolder), supaya mudah di-upload lewat G
 - `index.html`, `main.jsx`, `App.jsx`, `index.css` : halaman utama
 - `Sidebar.jsx`, `Header.jsx`, `FunFact.jsx`, `Kpis.jsx`, `MapCard.jsx`, `DetailCard.jsx`,
   `Charts.jsx`, `DataTable.jsx`, `Kesimpulan.jsx`, `Notes.jsx`, `ui.jsx` : komponen
-- `data.js` (palet, format, muat data), `tip.js` (tooltip)
+- `data.js` (palet, format, muat data), `tip.js` (tooltip), `labels.js` (posisi label kota & kecamatan di peta)
 - `*.geojson` : data hasil analisis QGIS (EPSG:4326)
 - `vite.config.js` : menyalin *.geojson ke dist/ saat build · `vercel.json` : pengaturan Vercel
 
